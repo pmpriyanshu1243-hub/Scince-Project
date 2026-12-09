@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science World AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#07111f;color:#eaf4ff}
+header{text-align:center;padding:30px;background:linear-gradient(135deg,#07366d,#087e8b)}
+header h1{margin:0;font-size:35px}
+nav{display:flex;justify-content:center;align-items:center;gap:12px;padding:20px;flex-wrap:wrap}
+main{max-width:900px;margin:auto;padding:15px}
+.panel{background:#13263d;border:1px solid #29465f;border-radius:20px;padding:22px;margin:20px 0}
+textarea,input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #29465f;background:#0c1d30;color:white}
+textarea{width:100%;min-height:130px;margin-top:10px}
+button{background:#00c8b3;color:#03221f;font-weight:bold;cursor:pointer;border:0;margin-top:12px}
+button:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.topic{padding:18px;background:#172f49;border:1px solid #2d526e;border-radius:15px;cursor:pointer}
+.topic:hover{background:#204565}
+#topicSearch{width:100%;margin-bottom:15px}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.status{color:#9af0e6}
+footer{text-align:center;padding:25px;color:#a8bfd1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌌 Science World AI</h1>
+<p>Explore Science • Discover Knowledge</p>
+</header>
+
+<nav>
+<label>🌐 Language</label>
+<select id="language" onchange="changeLanguage()">
+<option value="English">English</option>
+<option value="Hindi">हिन्दी</option>
+<option value="Bengali">বাংলা</option>
+</select>
+</nav>
+
+<main>
+<section class="panel">
+<h2 id="askTitle">🤖 Ask Science World AI</h2>
+<p id="askDesc">Ask about science, technology, space, nature or general knowledge.</p>
+<textarea id="question" maxlength="4000" placeholder="Type your question..."></textarea>
+<button id="askBtn" onclick="askAI()">Ask AI ✨</button>
+<p class="status" id="status"></p>
+<h3 id="answerTitle">Answer</h3>
+<div id="answer">Your answer will appear here.</div>
+</section>
+
+<section class="panel">
+<h2 id="exploreTitle">🔭 Explore Topics</h2>
+<input id="topicSearch" placeholder="Search topics..." oninput="filterTopics()">
+<div class="grid" id="topicGrid">
+<div class="topic" data-name="black holes" onclick="topic('Black holes')">🌌 Black Holes</div>
+<div class="topic" data-name="quantum physics" onclick="topic('Quantum physics')">⚛️ Quantum Physics</div>
+<div class="topic" data-name="human brain" onclick="topic('Human brain')">🧠 Human Brain</div>
+<div class="topic" data-name="solar system" onclick="topic('Solar system')">🪐 Solar System</div>
+<div class="topic" data-name="artificial intelligence" onclick="topic('Artificial intelligence')">🤖 AI</div>
+<div class="topic" data-name="climate change" onclick="topic('Climate change')">🌍 Climate Change</div>
+<div class="topic" data-name="dna genetics" onclick="topic('DNA and genetics')">🧬 DNA</div>
+<div class="topic" data-name="electricity" onclick="topic('Electricity')">⚡ Electricity</div>
+<div class="topic" data-name="food chain" onclick="topic('Food chain')">🌱 Food Chain</div>
+<div class="topic" data-name="photosynthesis" onclick="topic('Photosynthesis')">🌿 Photosynthesis</div>
+<div class="topic" data-name="gravity" onclick="topic('Gravity')">🍎 Gravity</div>
+<div class="topic" data-name="human body" onclick="topic('Human body')">🫀 Human Body</div>
+</div>
+</section>
+</main>
+
+<footer>Science World AI • Learn • Explore • Discover</footer>
+
+<script>
+const API_URL="/api/ask";
+
+const translations={
+English:{
+title:"🤖 Ask Science World AI",
+desc:"Ask about science, technology, space, nature or general knowledge.",
+answer:"Answer",explore:"🔭 Explore Topics",
+placeholder:"Type your question...",search:"Search topics...",
+button:"Ask AI ✨",empty:"Please enter a question.",
+loading:"Researching your question...",success:"Answer received.",
+error:"Could not connect to AI server."
+},
+Hindi:{
+title:"🤖 Science World AI से पूछें",
+desc:"विज्ञान, तकनीक, अंतरिक्ष, प्रकृति या सामान्य ज्ञान के प्रश्न पूछें।",
+answer:"उत्तर",explore:"🔭 विषय खोजें",
+placeholder:"अपना प्रश्न लिखें...",search:"विषय खोजें...",
+button:"AI से पूछें ✨",empty:"कृपया प्रश्न लिखें।",
+loading:"उत्तर खोजा जा रहा है...",success:"उत्तर प्राप्त हुआ।",
+error:"AI सर्वर से कनेक्ट नहीं हो सका।"
+},
+Bengali:{
+title:"🤖 Science World AI-কে প্রশ্ন করুন",
+desc:"বিজ্ঞান, প্রযুক্তি, মহাকাশ, প্রকৃতি বা সাধারণ জ্ঞান সম্পর্কে প্রশ্ন করুন।",
+answer:"উত্তর",explore:"🔭 বিষয় অন্বেষণ",
+placeholder:"আপনার প্রশ্ন লিখুন...",search:"বিষয় খুঁজুন...",
+button:"AI-কে জিজ্ঞাসা করুন ✨",empty:"অনুগ্রহ করে প্রশ্ন লিখুন।",
+loading:"উত্তর খোঁজা হচ্ছে...",success:"উত্তর পাওয়া গেছে।",
+error:"AI সার্ভারের সঙ্গে সংযোগ করা যায়নি।"
+}
+};
+
+function changeLanguage(){
+const t=translations[document.getElementById("language").value];
+askTitle.textContent=t.title;
+askDesc.textContent=t.desc;
+answerTitle.textContent=t.answer;
+exploreTitle.textContent=t.explore;
+question.placeholder=t.placeholder;
+topicSearch.placeholder=t.search;
+askBtn.textContent=t.button;
+}
+
+function topic(name){
+question.value="Explain "+name+" in simple language with examples.";
+question.focus();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function filterTopics(){
+const q=topicSearch.value.toLowerCase();
+document.querySelectorAll(".topic").forEach(el=>{
+el.style.display=el.dataset.name.includes(q)?"":"none";
+});
+}
+
+async function askAI(){
+const q=question.value.trim();
+const language=document.getElementById("language").value;
+const t=translations[language];
+
+if(!q){status.textContent=t.empty;return;}
+
+askBtn.disabled=true;
+status.textContent=t.loading;
+answer.textContent="";
+
+try{
+const response=await fetch(API_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:JSON.stringify({question:q,language})
+});
+
+const raw=await response.text();
+let data;
+
+try{data=JSON.parse(raw);}
+catch{
+throw new Error("Backend unavailable or endpoint incorrect.");
+}
+
+if(!response.ok)throw new Error(data.error||"Request failed.");
+
+answer.textContent=data.answer||"No answer returned.";
+status.textContent=t.success;
+
+}catch(error){
+status.textContent=t.error;
+answer.textContent=error.message;
+}finally{
+askBtn.disabled=false;
+}
+}
+
+changeLanguage();
+</script>
+</body>
+</html>
